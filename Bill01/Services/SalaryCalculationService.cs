@@ -5,10 +5,23 @@ namespace Bill01.Services
     public class SalaryCalculationService
     {
         /// <summary>
-        /// Calculates salary components based on basic salary and allowance percentages
+        /// Calculates salary components based on the employee's assigned salary setup and stored basic salary
         /// </summary>
-        public SalarySlip CalculateSalary(Employee employee, decimal basicSalary, SalarySetup salarySetup)
+        public SalarySlip CalculateSalary(Employee employee)
         {
+            if (employee.SalarySetup == null)
+            {
+                throw new InvalidOperationException("Employee salary setup is not configured.");
+            }
+
+            if (employee.BasicSalary <= 0)
+            {
+                throw new InvalidOperationException("Employee basic salary must be greater than 0.");
+            }
+
+            var salarySetup = employee.SalarySetup;
+            decimal basicSalary = employee.BasicSalary;
+
             // Calculate individual allowances
             decimal taAmount = basicSalary * salarySetup.TravelAllowancePercentage / 100;
             decimal daAmount = basicSalary * salarySetup.DearnessAllowancePercentage / 100;

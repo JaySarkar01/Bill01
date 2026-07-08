@@ -18,5 +18,13 @@ namespace Bill01.Models
 
         [Required]
         public string Phone { get; set; } = string.Empty;
+
+        public int? SalarySetupId { get; set; }
+
+        [ForeignKey("SalarySetupId")]
+        public virtual SalarySetup? SalarySetup { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal BasicSalary { get; set; }
     }
 }

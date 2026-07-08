@@ -133,11 +133,12 @@ namespace Bill01.Controllers
                 return NotFound();
             }
 
-            // Check if this setup is being used in any salary slips
-            var isInUse = _context.SalarySlips.Any(s => s.SalarySetupId == id);
-            if (isInUse)
+            // Check if this setup is being used by employees or in salary slips
+            var assignedToEmployees = _context.Employees.Any(e => e.SalarySetupId == id);
+            var usedInSalarySlips = _context.SalarySlips.Any(s => s.SalarySetupId == id);
+            if (assignedToEmployees || usedInSalarySlips)
             {
-                TempData["ErrorMessage"] = "Cannot delete this salary setup as it's being used in salary slips.";
+                TempData["ErrorMessage"] = "Cannot delete this salary setup because it is assigned to employees or used in salary slips.";
                 return RedirectToAction("SalarySetup");
             }
 
@@ -156,11 +157,9 @@ namespace Bill01.Controllers
         public IActionResult SalaryGeneration()
         {
             // Get all employees for dropdown
-            var employees = _context.Employees.ToList();
-
-            // Get all salary setups
-            var salarySetups = _context.SalarySetups
-                .OrderByDescending(s => s.CreatedDate)
+            var employees = _context.Employees
+                .Include(e => e.SalarySetup)
+                .OrderBy(e => e.Name)
                 .ToList();
 
             // Get all salary slips (ordered by generated date descending - newest first)
@@ -171,42 +170,41 @@ namespace Bill01.Controllers
                 .ToList();
 
             ViewBag.Employees = employees;
-            ViewBag.SalarySetups = salarySetups;
             ViewBag.SalarySlips = salarySlips;
 
             return View();
         }
 
         [HttpPost]
-        public IActionResult GenerateSalarySlip(int employeeId, int salarySetupId, decimal basicSalary)
+        public IActionResult GenerateSalarySlip(int employeeId)
         {
             try
             {
-                // Validate employee exists
-                var employee = _context.Employees.FirstOrDefault(e => e.Id == employeeId);
+                // Validate employee exists and load assigned salary data
+                var employee = _context.Employees
+                    .Include(e => e.SalarySetup)
+                    .FirstOrDefault(e => e.Id == employeeId);
+
                 if (employee == null)
                 {
                     TempData["ErrorMessage"] = "Employee not found.";
                     return RedirectToAction("SalaryGeneration");
                 }
 
-                // Get salary setup
-                var salarySetup = _context.SalarySetups.FirstOrDefault(s => s.Id == salarySetupId);
-                if (salarySetup == null)
+                if (employee.SalarySetup == null)
                 {
-                    TempData["ErrorMessage"] = "Selected salary setup not found.";
+                    TempData["ErrorMessage"] = "Employee salary setup is not configured.";
                     return RedirectToAction("SalaryGeneration");
                 }
 
-                // Validate basic salary
-                if (basicSalary <= 0)
+                if (employee.BasicSalary <= 0)
                 {
-                    TempData["ErrorMessage"] = "Basic salary must be greater than 0.";
+                    TempData["ErrorMessage"] = "Employee basic salary is not configured.";
                     return RedirectToAction("SalaryGeneration");
                 }
 
                 // Calculate salary using service
-                var salarySlip = _salaryService.CalculateSalary(employee, basicSalary, salarySetup);
+                var salarySlip = _salaryService.CalculateSalary(employee);
 
                 // Save salary slip to database
                 _context.SalarySlips.Add(salarySlip);

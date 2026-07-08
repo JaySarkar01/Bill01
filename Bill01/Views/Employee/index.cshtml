@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Bill01.Models.Employee>
+@model IEnumerable<Bill01.Models.Employee>
 
 @{
     ViewData["Title"] = "Employee List";
@@ -7,7 +7,7 @@
 <div class="container mt-5">
 
     <div class="row justify-content-center">
-        <div class="col-md-10">
+        <div class="col-md-12">
 
             <div class="card shadow">
 
@@ -26,9 +26,22 @@
 
                 <div class="card-body">
 
-                    <div class="text-success mb-3">
-                        @TempData["SuccessMessage"]
-                    </div>
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
 
                     @if (Model != null && Model.Any())
                     {
@@ -42,6 +55,8 @@
                                         <th>Full Name</th>
                                         <th>Email</th>
                                         <th>Phone Number</th>
+                                        <th>Salary Setup</th>
+                                        <th>Basic Salary</th>
                                         <th class="text-center">Actions</th>
                                     </tr>
                                 </thead>
@@ -51,22 +66,12 @@
                                     @foreach (var employee in Model)
                                     {
                                         <tr>
-                                            <td>
-                                                @employee.Id
-                                            </td>
-
-                                            <td>
-                                                @employee.Name
-                                            </td>
-
-                                            <td>
-                                                @employee.Email
-                                            </td>
-
-                                            <td>
-                                                @employee.Phone
-                                            </td>
-
+                                            <td>@employee.Id</td>
+                                            <td>@employee.Name</td>
+                                            <td>@employee.Email</td>
+                                            <td>@employee.Phone</td>
+                                            <td>@(employee.SalarySetup?.Name ?? "Not Assigned")</td>
+                                            <td>@(employee.BasicSalary > 0 ? employee.BasicSalary.ToString("C2") : "Not Set")</td>
                                             <td class="text-center">
 
                                                 <a asp-action="Edit"

@@ -1,7 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Salary Generation";
     var employees = ViewBag.Employees as List<Bill01.Models.Employee>;
-    var salarySetups = ViewBag.SalarySetups as List<Bill01.Models.SalarySetup>;
     var salarySlips = ViewBag.SalarySlips as List<Bill01.Models.SalarySlip>;
 }
 
@@ -58,9 +57,15 @@
 
                                     @foreach (var emp in employees)
                                     {
-                                        <option value="@emp.Id">@emp.Name (@emp.Email)</option>
+                                        var salarySetupName = emp.SalarySetup?.Name ?? "Not Assigned";
+                                        var basicSalaryText = emp.BasicSalary > 0 ? emp.BasicSalary.ToString("C2") : "Not Set";
+                                        <option value="@emp.Id">@emp.Name (@emp.Email) - @salarySetupName - @basicSalaryText</option>
                                     }
                                 </select>
+
+                                <small class="form-text text-muted d-block mt-2">
+                                    The employee's assigned salary setup and basic salary will be used automatically.
+                                </small>
                             }
                             else
                             {
@@ -70,54 +75,7 @@
                             }
                         </div>
 
-                        <div class="mb-3">
-                            <label for="salarySetupId" class="form-label">
-                                Select Salary Setup
-                            </label>
-
-                            @if (salarySetups != null && salarySetups.Count > 0)
-                            {
-                                <select class="form-control" id="salarySetupId" name="salarySetupId" required>
-                                    <option value="">-- Select a Salary Setup --</option>
-
-                                    @foreach (var setup in salarySetups)
-                                    {
-                                        <option value="@setup.Id">@setup.Name - TA: @setup.TravelAllowancePercentage% | DA: @setup.DearnessAllowancePercentage% | HRA: @setup.HouseRentAllowancePercentage%</option>
-                                    }
-                                </select>
-
-                                <small class="form-text text-muted d-block mt-2">
-                                    Choose the salary setup to apply for this salary slip generation.
-                                </small>
-                            }
-                            else
-                            {
-                                <div class="alert alert-warning">
-                                    No salary setups found. <a href="/Salary/SalarySetup">Create a Salary Setup</a> first.
-                                </div>
-                            }
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="basicSalary" class="form-label">
-                                Basic Salary
-                            </label>
-
-                            <input type="number"
-                                   class="form-control"
-                                   id="basicSalary"
-                                   name="basicSalary"
-                                   step="0.01"
-                                   min="1"
-                                   placeholder="Enter basic salary"
-                                   required />
-
-                            <small class="form-text text-muted">
-                                Enter the basic salary amount
-                            </small>
-                        </div>
-
-                        @if (employees != null && employees.Count > 0 && salarySetups != null && salarySetups.Count > 0)
+                        @if (employees != null && employees.Count > 0)
                         {
                             <div class="d-grid">
                                 <button type="submit" class="btn btn-success btn-lg">
@@ -127,12 +85,6 @@
                         }
 
                     </form>
-
-                    <p class="text-center mt-3">
-                        <a href="/Salary/SalarySetup" class="btn btn-link">
-                            Configure Salary Setup
-                        </a>
-                    </p>
 
                 </div>
             </div>

@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Add Employee";
+    var salarySetups = ViewBag.SalarySetups as List<Bill01.Models.SalarySetup> ?? new List<Bill01.Models.SalarySetup>();
 }
 
 <div class="container mt-5">
@@ -27,7 +28,6 @@
 
                     <form method="post" action="/Employee/AddEmployee">
 
-                        <!-- Name Field -->
                         <div class="mb-3">
                             <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
                             <input type="text"
@@ -40,7 +40,6 @@
                             @Html.ValidationMessage("Name", new { @class = "text-danger" })
                         </div>
 
-                        <!-- Email Field -->
                         <div class="mb-3">
                             <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
                             <input type="email"
@@ -53,7 +52,6 @@
                             @Html.ValidationMessage("Email", new { @class = "text-danger" })
                         </div>
 
-                        <!-- Phone Field -->
                         <div class="mb-3">
                             <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
                             <input type="tel"
@@ -66,7 +64,39 @@
                             @Html.ValidationMessage("Phone", new { @class = "text-danger" })
                         </div>
 
-                        <!-- Action Buttons -->
+                        <div class="mb-3">
+                            <label for="salarySetupId" class="form-label">Salary Setup <span class="text-danger">*</span></label>
+                            <select class="form-control" id="salarySetupId" name="SalarySetupId" required>
+                                <option value="">-- Select Salary Setup --</option>
+                                @foreach (var setup in salarySetups)
+                                {
+                                    if (Model.SalarySetupId == setup.Id)
+                                    {
+                                        <option value="@setup.Id" selected>@setup.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@setup.Id">@setup.Name</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessage("SalarySetupId", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="basicSalary" class="form-label">Basic Salary <span class="text-danger">*</span></label>
+                            <input type="number"
+                                   class="form-control"
+                                   id="basicSalary"
+                                   name="BasicSalary"
+                                   asp-for="BasicSalary"
+                                   step="0.01"
+                                   min="0"
+                                   placeholder="Enter basic salary"
+                                   required />
+                            @Html.ValidationMessage("BasicSalary", new { @class = "text-danger" })
+                        </div>
+
                         <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
                             <a href="/Employee/Index" class="btn btn-secondary">Cancel</a>
                             <button type="submit" class="btn btn-success">Add Employee</button>

@@ -1,0 +1,118 @@
+@model Bill01.Models.Employee
+
+@{
+    ViewData["Title"] = "Edit Employee";
+    var salarySetups = ViewBag.SalarySetups as List<Bill01.Models.SalarySetup> ?? new List<Bill01.Models.SalarySetup>();
+}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">Edit Employee</h3>
+                </div>
+
+                <div class="card-body">
+
+                    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @ViewBag.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form method="post" asp-action="Edit">
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="name"
+                                   asp-for="Name"
+                                   placeholder="Enter employee name"
+                                   required />
+                            @Html.ValidationMessage("Name", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email"
+                                   class="form-control"
+                                   id="email"
+                                   asp-for="Email"
+                                   placeholder="Enter email address"
+                                   required />
+                            @Html.ValidationMessage("Email", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel"
+                                   class="form-control"
+                                   id="phone"
+                                   asp-for="Phone"
+                                   placeholder="Enter phone number"
+                                   required />
+                            @Html.ValidationMessage("Phone", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="salarySetupId" class="form-label">Salary Setup <span class="text-danger">*</span></label>
+                            <select class="form-control" id="salarySetupId" name="SalarySetupId" required>
+                                <option value="">-- Select Salary Setup --</option>
+                                @foreach (var setup in salarySetups)
+                                {
+                                    if (Model.SalarySetupId == setup.Id)
+                                    {
+                                        <option value="@setup.Id" selected>@setup.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@setup.Id">@setup.Name</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessage("SalarySetupId", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="basicSalary" class="form-label">Basic Salary <span class="text-danger">*</span></label>
+                            <input type="number"
+                                   class="form-control"
+                                   id="basicSalary"
+                                   asp-for="BasicSalary"
+                                   step="0.01"
+                                   min="0"
+                                   placeholder="Enter basic salary"
+                                   required />
+                            @Html.ValidationMessage("BasicSalary", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+                            <a href="/Employee/Index" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-warning">Update Employee</button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

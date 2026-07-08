@@ -30,6 +30,9 @@ namespace Bill01.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("BasicSalary")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -42,7 +45,12 @@ namespace Bill01.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("SalarySetupId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("SalarySetupId");
 
                     b.ToTable("Employees");
                 });
@@ -140,6 +148,15 @@ namespace Bill01.Migrations
                     b.HasIndex("SalarySetupId");
 
                     b.ToTable("SalarySlips");
+                });
+
+            modelBuilder.Entity("Bill01.Models.Employee", b =>
+                {
+                    b.HasOne("Bill01.Models.SalarySetup", "SalarySetup")
+                        .WithMany()
+                        .HasForeignKey("SalarySetupId");
+
+                    b.Navigation("SalarySetup");
                 });
 
             modelBuilder.Entity("Bill01.Models.SalarySlip", b =>
