@@ -1,0 +1,211 @@
+﻿@{
+    ViewData["Title"] = "Salary Generation";
+    var employees = ViewBag.Employees as List<Bill01.Models.Employee>;
+    var salarySetups = ViewBag.SalarySetups as List<Bill01.Models.SalarySetup>;
+    var salarySlips = ViewBag.SalarySlips as List<Bill01.Models.SalarySlip>;
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Salary Generation Form -->
+        <div class="col-md-12">
+            <div class="card shadow mb-5">
+
+                <div class="card-header text-center bg-primary text-white">
+                    <h3 class="mb-0">Generate Salary Slip</h3>
+                </div>
+
+                <div class="card-body">
+
+                    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">
+                            @TempData["SuccessMessage"]
+                            @if (TempData["GeneratedSlipId"] != null)
+                            {
+                                <a href="/Salary/ViewReport/@TempData["GeneratedSlipId"]" class="alert-link ms-2">
+                                    View Generated Slip
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            @TempData["ErrorMessage"]
+                        </div>
+                    }
+
+                    <form method="post" asp-action="GenerateSalarySlip">
+
+                        <div class="mb-3">
+                            <label for="employeeId" class="form-label">
+                                Select Employee
+                            </label>
+
+                            @if (employees != null && employees.Count > 0)
+                            {
+                                <select class="form-control" id="employeeId" name="employeeId" required>
+                                    <option value="">-- Select an Employee --</option>
+
+                                    @foreach (var emp in employees)
+                                    {
+                                        <option value="@emp.Id">@emp.Name (@emp.Email)</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    No employees found. <a href="/Employee/AddEmployee">Add Employee</a> first.
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="salarySetupId" class="form-label">
+                                Select Salary Setup
+                            </label>
+
+                            @if (salarySetups != null && salarySetups.Count > 0)
+                            {
+                                <select class="form-control" id="salarySetupId" name="salarySetupId" required>
+                                    <option value="">-- Select a Salary Setup --</option>
+
+                                    @foreach (var setup in salarySetups)
+                                    {
+                                        <option value="@setup.Id">@setup.Name - TA: @setup.TravelAllowancePercentage% | DA: @setup.DearnessAllowancePercentage% | HRA: @setup.HouseRentAllowancePercentage%</option>
+                                    }
+                                </select>
+
+                                <small class="form-text text-muted d-block mt-2">
+                                    Choose the salary setup to apply for this salary slip generation.
+                                </small>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    No salary setups found. <a href="/Salary/SalarySetup">Create a Salary Setup</a> first.
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="basicSalary" class="form-label">
+                                Basic Salary
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="basicSalary"
+                                   name="basicSalary"
+                                   step="0.01"
+                                   min="1"
+                                   placeholder="Enter basic salary"
+                                   required />
+
+                            <small class="form-text text-muted">
+                                Enter the basic salary amount
+                            </small>
+                        </div>
+
+                        @if (employees != null && employees.Count > 0 && salarySetups != null && salarySetups.Count > 0)
+                        {
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    Generate Salary Slip
+                                </button>
+                            </div>
+                        }
+
+                    </form>
+
+                    <p class="text-center mt-3">
+                        <a href="/Salary/SalarySetup" class="btn btn-link">
+                            Configure Salary Setup
+                        </a>
+                    </p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generated Salary Slips List -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">Generated Salary Slips</h4>
+                </div>
+
+                <div class="card-body">
+
+                    @if (salarySlips != null && salarySlips.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Slip ID</th>
+                                        <th>Employee Name</th>
+                                        <th>Salary Setup</th>
+                                        <th>Basic Salary</th>
+                                        <th>Total Allowances</th>
+                                        <th>Gross Salary</th>
+                                        <th>Generated Date</th>
+                                        <th>Generated Time</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var slip in salarySlips)
+                                    {
+                                        <tr>
+                                            <td><strong>#@slip.Id</strong></td>
+                                            <td>@slip.Employee?.Name</td>
+                                            <td>@slip.SalarySetup?.Name</td>
+                                            <td>@slip.BasicSalary.ToString("C0")</td>
+                                            <td>@slip.TotalAllowances.ToString("C0")</td>
+                                            <td><strong>@slip.GrossSalary.ToString("C0")</strong></td>
+                                            <td>@slip.GeneratedDate.ToString("dd MMM yyyy")</td>
+                                            <td>@slip.GenerationTime</td>
+                                            <td class="text-center">
+                                                <a href="/Salary/ViewReport/@slip.Id" class="btn btn-info btn-sm">
+                                                    View Report
+                                                </a>
+                                                <a href="/Salary/PrintSlip/@slip.Id" class="btn btn-secondary btn-sm">
+                                                    Print
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            No salary slips generated yet. Generate your first salary slip above.
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

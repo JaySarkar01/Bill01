@@ -1,0 +1,226 @@
+@model Bill01.Models.SalarySetup
+
+@{
+    ViewData["Title"] = "Salary Setup Management";
+    var salarySetups = ViewBag.SalarySetups as List<Bill01.Models.SalarySetup> ?? new List<Bill01.Models.SalarySetup>();
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Create New Setup Form -->
+        <div class="col-md-5">
+            <div class="card shadow mb-4">
+
+                <div class="card-header text-center bg-primary text-white">
+                    <h5 class="mb-0">Create New Salary Setup</h5>
+                </div>
+
+                <div class="card-body">
+
+                    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            @TempData["ErrorMessage"]
+                        </div>
+                    }
+
+                    <form method="post" asp-action="SalarySetup">
+
+                        <div class="mb-3">
+                            <label for="setupName" class="form-label">
+                                Setup Name
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="setupName"
+                                   name="Name"
+                                   placeholder="e.g., Standard Setup, Senior Setup"
+                                   maxlength="100"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("Name")
+                            </span>
+
+                            <small class="form-text text-muted d-block mt-1">
+                                Give this setup a unique name for easy identification
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ta" class="form-label">
+                                Travel Allowance (TA) - %
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="ta"
+                                   name="TravelAllowancePercentage"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   value="@Model.TravelAllowancePercentage"
+                                   placeholder="0.00"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("TravelAllowancePercentage")
+                            </span>
+
+                            <small class="form-text text-muted d-block mt-1">
+                                Enter value between 0 and 100
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="da" class="form-label">
+                                Dearness Allowance (DA) - %
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="da"
+                                   name="DearnessAllowancePercentage"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   value="@Model.DearnessAllowancePercentage"
+                                   placeholder="0.00"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("DearnessAllowancePercentage")
+                            </span>
+
+                            <small class="form-text text-muted d-block mt-1">
+                                Enter value between 0 and 100
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="hra" class="form-label">
+                                House Rent Allowance (HRA) - %
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="hra"
+                                   name="HouseRentAllowancePercentage"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   value="@Model.HouseRentAllowancePercentage"
+                                   placeholder="0.00"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("HouseRentAllowancePercentage")
+                            </span>
+
+                            <small class="form-text text-muted d-block mt-1">
+                                Enter value between 0 and 100
+                            </small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">
+                                Create Setup
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Setups List -->
+        <div class="col-md-7">
+            <div class="card shadow">
+
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Existing Salary Setups</h5>
+                </div>
+
+                <div class="card-body">
+
+                    @if (salarySetups.Count > 0)
+                    {
+                        <div class="list-group">
+                            @foreach (var setup in salarySetups)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                @setup.Name
+                                            </h6>
+
+                                            <small class="text-muted">
+                                                TA: @setup.TravelAllowancePercentage% | 
+                                                DA: @setup.DearnessAllowancePercentage% | 
+                                                HRA: @setup.HouseRentAllowancePercentage%
+                                            </small>
+
+                                            <br />
+
+                                            <small class="text-muted">
+                                                Created: @setup.CreatedDate.ToString("dd MMM yyyy")
+                                                @if (setup.UpdatedDate.HasValue)
+                                                {
+                                                    <span> | Updated: @setup.UpdatedDate.Value.ToString("dd MMM yyyy")</span>
+                                                }
+                                            </small>
+                                        </div>
+
+                                        <div class="btn-group-vertical btn-group-sm" role="group">
+                                            <a href="/Salary/EditSetup/@setup.Id" class="btn btn-info">
+                                                Edit
+                                            </a>
+
+                                            <form method="post" asp-action="DeleteSetup" asp-route-id="@setup.Id" 
+                                                  style="display: inline;" 
+                                                  onsubmit="return confirm('Are you sure you want to delete this setup?');">
+                                                <button type="submit" class="btn btn-danger w-100">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            No salary setups created yet. Create your first setup on the left.
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+            <p class="text-center mt-4">
+                <a href="/Salary/SalaryGeneration" class="btn btn-secondary">
+                    Go to Salary Generation
+                </a>
+            </p>
+        </div>
+    </div>
+</div>

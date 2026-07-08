@@ -1,0 +1,107 @@
+﻿@model IEnumerable<Bill01.Models.Employee>
+
+@{
+    ViewData["Title"] = "Employee List";
+}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+
+                    <h3 class="mb-0">
+                        Employee List
+                    </h3>
+
+                    <a href="/Employee/AddEmployee"
+                       class="btn btn-light">
+                        Add Employee
+                    </a>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="text-success mb-3">
+                        @TempData["SuccessMessage"]
+                    </div>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+
+                            <table class="table table-bordered table-hover align-middle">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Full Name</th>
+                                        <th>Email</th>
+                                        <th>Phone Number</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var employee in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @employee.Id
+                                            </td>
+
+                                            <td>
+                                                @employee.Name
+                                            </td>
+
+                                            <td>
+                                                @employee.Email
+                                            </td>
+
+                                            <td>
+                                                @employee.Phone
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@employee.Id"
+                                                   class="btn btn-warning btn-sm">
+                                                    Edit
+                                                </a>
+
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@employee.Id"
+                                                   class="btn btn-danger btn-sm">
+                                                    Delete
+                                                </a>
+
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            No employees found.
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

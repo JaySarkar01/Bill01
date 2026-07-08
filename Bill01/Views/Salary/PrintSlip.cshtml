@@ -1,0 +1,245 @@
+@model Bill01.Models.SalarySlip
+
+@{
+    ViewData["Title"] = $"Print Salary Slip #${Model.Id}";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Print Salary Slip #@Model.Id</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: white;
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        .salary-slip-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #f8f9fa;
+            padding: 40px;
+            border-radius: 5px;
+        }
+
+        @@media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .salary-slip-container {
+                background-color: white;
+                padding: 20px;
+                box-shadow: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .table {
+                page-break-inside: avoid;
+            }
+
+            .header {
+                page-break-after: avoid;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            margin: 0;
+            padding: 0;
+            font-weight: bold;
+        }
+
+        .info-section {
+            margin-bottom: 30px;
+        }
+
+        .info-section h5 {
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .table-sm td {
+            border: none;
+            padding: 8px 0;
+        }
+
+        .footer-btn {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .btn-no-print {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Print Button (not shown in print) -->
+    <div class="no-print footer-btn mb-4">
+        <button onclick="window.print();" class="btn btn-primary btn-no-print">
+            Print This Slip
+        </button>
+        <a href="/Salary/SalaryGeneration" class="btn btn-secondary">
+            Back to Generation
+        </a>
+    </div>
+
+    <!-- Salary Slip Report -->
+    <div class="salary-slip-container">
+
+        <!-- Header -->
+        <div class="header">
+            <h2>SALARY SLIP</h2>
+            <p class="text-muted">Slip ID: <strong>#@Model.Id</strong></p>
+        </div>
+
+        <hr />
+
+        <!-- Employee Information Section -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-section">
+                    <h5>Employee Details</h5>
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Employee ID:</td>
+                                <td>@Model.EmployeeId</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Full Name:</td>
+                                <td>@Model.Employee?.Name</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Email:</td>
+                                <td>@Model.Employee?.Email</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Phone:</td>
+                                <td>@Model.Employee?.Phone</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-section">
+                    <h5>Generation Information</h5>
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Generated Date:</td>
+                                <td>@Model.GeneratedDate.ToString("dd MMMM yyyy")</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Day:</td>
+                                <td>@Model.GenerationDay</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Time:</td>
+                                <td>@Model.GenerationTime</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <hr />
+
+        <!-- Salary Details Section -->
+        <div class="info-section">
+            <h5>Salary Breakdown</h5>
+
+            <table class="table table-bordered" style="margin-bottom: 0;">
+                <thead style="background-color: #333; color: white;">
+                    <tr>
+                        <th>Description</th>
+                        <th style="text-align: right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold">Basic Salary</td>
+                        <td style="text-align: right; font-weight: bold;">@Model.BasicSalary.ToString("C2")</td>
+                    </tr>
+
+                    <tr style="background-color: #f0f0f0;">
+                        <td colspan="2" class="fw-bold">Allowances:</td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding-left: 40px;">Travel Allowance (TA) - @Model.TravelAllowancePercentage%</td>
+                        <td style="text-align: right;">@Model.TravelAllowanceAmount.ToString("C2")</td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding-left: 40px;">Dearness Allowance (DA) - @Model.DearnessAllowancePercentage%</td>
+                        <td style="text-align: right;">@Model.DearnessAllowanceAmount.ToString("C2")</td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding-left: 40px;">House Rent Allowance (HRA) - @Model.HouseRentAllowancePercentage%</td>
+                        <td style="text-align: right;">@Model.HouseRentAllowanceAmount.ToString("C2")</td>
+                    </tr>
+
+                    <tr style="background-color: #f0f0f0;">
+                        <td style="text-align: right; font-weight: bold;">Total Allowances</td>
+                        <td style="text-align: right; font-weight: bold;">@Model.TotalAllowances.ToString("C2")</td>
+                    </tr>
+
+                    <tr style="background-color: #333; color: white;">
+                        <td class="fw-bold">GROSS SALARY / FINAL SALARY</td>
+                        <td style="text-align: right; font-weight: bold;">@Model.GrossSalary.ToString("C2")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <hr />
+
+        <!-- Footer -->
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <p class="text-muted small">
+                    <em>This is a computer-generated salary slip.</em>
+                </p>
+            </div>
+            <div class="col-md-6" style="text-align: right;">
+                <p class="text-muted small">
+                    <em>Generated on @DateTime.Now.ToString("dd MMMM yyyy HH:mm:ss")</em>
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Auto-trigger print on page load for print view
+        window.addEventListener('load', function() {
+            // Uncomment the line below if you want auto-print on page load
+            // window.print();
+        });
+    </script>
+
+</body>
+</html>

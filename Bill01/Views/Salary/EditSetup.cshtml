@@ -1,0 +1,134 @@
+@model Bill01.Models.SalarySetup
+
+@{
+    ViewData["Title"] = "Edit Salary Setup";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow">
+
+                <div class="card-header text-center bg-primary text-white">
+                    <h3 class="mb-0">Edit Salary Setup</h3>
+                </div>
+
+                <div class="card-body">
+
+                    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+
+                    <form method="post" asp-action="EditSetup" asp-route-id="@Model.Id">
+
+                        <div class="mb-3">
+                            <label for="setupName" class="form-label">
+                                Setup Name
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="setupName"
+                                   name="Name"
+                                   value="@Model.Name"
+                                   maxlength="100"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("Name")
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ta" class="form-label">
+                                Travel Allowance (TA) - %
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="ta"
+                                   name="TravelAllowancePercentage"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   value="@Model.TravelAllowancePercentage"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("TravelAllowancePercentage")
+                            </span>
+
+                            <small class="form-text text-muted d-block mt-1">
+                                Enter value between 0 and 100
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="da" class="form-label">
+                                Dearness Allowance (DA) - %
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="da"
+                                   name="DearnessAllowancePercentage"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   value="@Model.DearnessAllowancePercentage"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("DearnessAllowancePercentage")
+                            </span>
+
+                            <small class="form-text text-muted d-block mt-1">
+                                Enter value between 0 and 100
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="hra" class="form-label">
+                                House Rent Allowance (HRA) - %
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="hra"
+                                   name="HouseRentAllowancePercentage"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   value="@Model.HouseRentAllowancePercentage"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("HouseRentAllowancePercentage")
+                            </span>
+
+                            <small class="form-text text-muted d-block mt-1">
+                                Enter value between 0 and 100
+                            </small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <div class="flex-grow-1">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Update Setup
+                                </button>
+                            </div>
+                            <a href="/Salary/SalarySetup" class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

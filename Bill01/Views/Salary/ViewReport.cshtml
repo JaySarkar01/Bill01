@@ -1,0 +1,169 @@
+@model Bill01.Models.SalarySlip
+
+@{
+    ViewData["Title"] = $"Salary Slip #${Model.Id}";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+
+            <!-- Print Button -->
+            <div class="mb-3 d-print-none text-end">
+                <a href="/Salary/PrintSlip/@Model.Id" class="btn btn-secondary me-2">
+                    Print Slip
+                </a>
+                <a href="/Salary/SalaryGeneration" class="btn btn-primary">
+                    Back to Generation
+                </a>
+            </div>
+
+            <!-- Salary Slip Report -->
+            <div class="card shadow" id="salarySlipReport">
+
+                <div class="card-body p-5" style="background-color: #f8f9fa;">
+
+                    <!-- Header -->
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold">SALARY SLIP</h2>
+                        <p class="text-muted mb-0">Slip ID: <strong>#@Model.Id</strong></p>
+                    </div>
+
+                    <hr />
+
+                    <!-- Employee Information Section -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="fw-bold text-uppercase">Employee Details</h5>
+                            <table class="table table-sm table-borderless">
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bold">Employee ID:</td>
+                                        <td>@Model.EmployeeId</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Full Name:</td>
+                                        <td>@Model.Employee?.Name</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Email:</td>
+                                        <td>@Model.Employee?.Email</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Phone:</td>
+                                        <td>@Model.Employee?.Phone</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h5 class="fw-bold text-uppercase">Generation Information</h5>
+                            <table class="table table-sm table-borderless">
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bold">Generated Date:</td>
+                                        <td>@Model.GeneratedDate.ToString("dd MMMM yyyy")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Day:</td>
+                                        <td>@Model.GenerationDay</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Time:</td>
+                                        <td>@Model.GenerationTime</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Salary Details Section -->
+                    <h5 class="fw-bold text-uppercase mb-3">Salary Breakdown</h5>
+
+                    <table class="table table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Basic Salary</td>
+                                <td class="text-end fw-bold">@Model.BasicSalary.ToString("C2")</td>
+                            </tr>
+
+                            <tr class="table-light">
+                                <td colspan="2" class="fw-bold">Allowances:</td>
+                            </tr>
+
+                            <tr>
+                                <td class="ps-5">Travel Allowance (TA) - @Model.TravelAllowancePercentage%</td>
+                                <td class="text-end">@Model.TravelAllowanceAmount.ToString("C2")</td>
+                            </tr>
+
+                            <tr>
+                                <td class="ps-5">Dearness Allowance (DA) - @Model.DearnessAllowancePercentage%</td>
+                                <td class="text-end">@Model.DearnessAllowanceAmount.ToString("C2")</td>
+                            </tr>
+
+                            <tr>
+                                <td class="ps-5">House Rent Allowance (HRA) - @Model.HouseRentAllowancePercentage%</td>
+                                <td class="text-end">@Model.HouseRentAllowanceAmount.ToString("C2")</td>
+                            </tr>
+
+                            <tr class="table-light">
+                                <td class="fw-bold text-end">Total Allowances</td>
+                                <td class="text-end fw-bold">@Model.TotalAllowances.ToString("C2")</td>
+                            </tr>
+
+                            <tr class="table-dark text-white">
+                                <td class="fw-bold">GROSS SALARY / FINAL SALARY</td>
+                                <td class="text-end fw-bold">@Model.GrossSalary.ToString("C2")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <hr />
+
+                    <!-- Footer -->
+                    <div class="row mt-5">
+                        <div class="col-md-6">
+                            <p class="text-muted small">
+                                <em>This is a computer-generated salary slip.</em>
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <p class="text-muted small">
+                                <em>Generated on @DateTime.Now.ToString("dd MMMM yyyy HH:mm:ss")</em>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        body {
+            background-color: white;
+        }
+        .d-print-none {
+            display: none !important;
+        }
+        .card {
+            border: none;
+            box-shadow: none;
+        }
+        .card-body {
+            padding: 0 !important;
+        }
+    }
+</style>
